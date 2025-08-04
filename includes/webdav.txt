@@ -1,0 +1,4 @@
+WebDAV Path:	https://store-yxlcgmwudp.mybigcommerce.com/dav
+WebDAV Server Type:	WebDAV (HTTPS/SSL)
+WebDAV Username:	tmcmahon.tom@gmail.com
+WebDAV Password:	ae0a0673bc2fbf78db9d07c1ab8922f6 

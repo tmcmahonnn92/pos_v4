@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Sports Fitting Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .form-section {
+            margin-bottom: 35px;
+            padding-bottom: 35px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 5px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .radio-option label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        
+        .child-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+        
+        .child-number {
+            font-weight: 600;
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .remove-child {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .remove-child:hover {
+            background: #cc0000;
+        }
+        
+        .add-child-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .add-child-btn:hover {
+            background: #45a049;
+        }
+        
+        .disclaimer-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .disclaimer-box p {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        .submit-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            background: #1976D2;
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .error-message {
+            color: #f44336;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .success-message {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .address-fields {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .address-fields.show {
+            display: block;
+        }
+    </style>
+</head>
+<!-- ... keep your <head> & styles as-is ... -->
+<body>
+<div class="container">
+    <h1>School Sports Fitting Registration</h1>
+    <p class="subtitle">Register for your child's professional sports bra fitting</p>
+    <div id="successMessage" class="success-message" style="display: none;">
+        Registration successful! You will receive a confirmation email shortly.
+    </div>
+    <form id="schoolSignupForm">
+        <!-- School Selection -->
+        <div class="form-section">
+            <h2 class="section-title">School Information</h2>
+            <div class="form-group">
+                <label for="school">Select School *</label>
+                <select id="school" name="school" required>
+                    <option value="">Loading schools...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Parent/Guardian Information -->
+        <div class="form-section">
+            <h2 class="section-title">Parent/Guardian Information</h2>
+            <div class="form-group">
+                <label for="parentName">Full Name *</label>
+                <input type="text" id="parentName" name="parentName" required>
+            </div>
+            <div class="form-group">
+                <label for="parentEmail">Email Address *</label>
+                <input type="email" id="parentEmail" name="parentEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="parentPhone">Contact Number *</label>
+                <input type="tel" id="parentPhone" name="parentPhone" required>
+            </div>
+        </div>
+
+        <!-- Children Info -->
+        <div class="form-section">
+            <h2 class="section-title">Children Information</h2>
+            <div id="childrenContainer"></div>
+            <button type="button" class="add-child-btn" id="addChildBtn">Add Another Child</button>
+        </div>
+
+        <!-- Delivery -->
+        <div class="form-section">
+            <h2 class="section-title">Delivery Preferences</h2>
+            <div class="form-group">
+                <label>Preferred Delivery Address *</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="deliverSchool" name="deliveryOption" value="school" checked>
+                        <label for="deliverSchool">Deliver to School</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="deliverHome" name="deliveryOption" value="home">
+                        <label for="deliverHome">Deliver to Home</label>
+                    </div>
+                </div>
+            </div>
+            <div id="homeAddressFields" class="address-fields">
+                <div class="form-group">
+                    <label for="addressLine1">Address Line 1 *</label>
+                    <input type="text" id="addressLine1" name="addressLine1">
+                </div>
+                <div class="form-group">
+                    <label for="addressLine2">Address Line 2</label>
+                    <input type="text" id="addressLine2" name="addressLine2">
+                </div>
+                <div class="form-group">
+                    <label for="city">City *</label>
+                    <input type="text" id="city" name="city">
+                </div>
+                <div class="form-group">
+                    <label for="postcode">Postcode *</label>
+                    <input type="text" id="postcode" name="postcode">
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Options -->
+        <div class="form-section">
+            <h2 class="section-title">Payment Method</h2>
+            <div class="form-group">
+                <label>Preferred Payment Method *</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="paymentLink" name="paymentMethod" value="link" checked>
+                        <label for="paymentLink">Payment Link</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="schoolBill" name="paymentMethod" value="bill">
+                        <label for="schoolBill">School Bill</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agreements -->
+        <div class="form-section">
+            <h2 class="section-title">Terms and Agreements</h2>
+            <div class="disclaimer-box">
+                <p><strong>Important:</strong> All our fitters are DBS checked for your child's safety.</p>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="disclaimer" name="disclaimer" required>
+                <label for="disclaimer">
+                    I confirm that I have read and understood... give permission for my child to receive a fitting appointment *
+                </label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="marketingOptIn" name="marketingOptIn">
+                <label for="marketingOptIn">
+                    I wish to receive emails from boobydoo...
+                </label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="followUpReminder" name="followUpReminder">
+                <label for="followUpReminder">
+                    Would you like to receive a follow-up fitting reminder in 6/12 months?
+                </label>
+            </div>
+        </div>
+
+        <!-- Fitter Notes -->
+        <div class="form-section">
+            <h2 class="section-title">Fitter Notes</h2>
+            <div class="form-group">
+                <label for="fitterNotes">Add Notes for the Fitter</label>
+                <textarea id="fitterNotes" name="fitterNotes" rows="4" placeholder="Enter any specific notes for the fitter..."></textarea>
+            </div>
+            <button type="button" class="submit-btn" id="saveFitterNotesBtn">Save Notes</button>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Complete Registration</button>
+    </form>
+</div>
+
+<script>
+const BC_CONFIG = {
+    storeHash: 'yxlcgmwudp',
+    accessToken: 'h5bu2cehmrkewnkqnf0nvo54sh6eyl4',
+    clientId: 's4yj473w0jel5j9zu5buktmrmxlv2cg'
+};
+
+let childCount = 0;
+let schools = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadSchools();
+    addChild();
+    setupDeliveryToggle();
+    document.getElementById('addChildBtn').addEventListener('click', addChild);
+});
+
+async function loadSchools() {
+    try {
+        const response = await fetch(`https://api.bigcommerce.com/stores/${BC_CONFIG.storeHash}/v3/pricelists`, {
+            headers: {
+                'X-Auth-Token': BC_CONFIG.accessToken,
+                'Content-Type': 'application/json'
+            }
+        });
+        if (response.ok) {
+            const data = await response.json();
+            schools = data.data || [];
+        } else {
+            schools = [];
+        }
+    } catch {
+        schools = [];
+    }
+    // fallback for demo
+    if (!schools.length) {
+        schools = [{ id: 1, name: 'St. Mary\'s School' }, { id: 2, name: 'Oakwood Academy' }];
+    }
+    const select = document.getElementById('school');
+    select.innerHTML = '<option value="">Select a school...</option>';
+    schools.forEach(school => {
+        const opt = document.createElement('option');
+        opt.value = school.id;
+        opt.textContent = school.name;
+        select.appendChild(opt);
+    });
+}
+
+function addChild() {
+    childCount++;
+    const container = document.getElementById('childrenContainer');
+    const childCard = document.createElement('div');
+    childCard.className = 'child-card';
+    childCard.id = `child-${childCount}`;
+    childCard.innerHTML = `
+        <div class="child-number">Child ${childCount}</div>
+        ${childCount > 1 ? `<button type="button" class="remove-child" onclick="this.parentNode.remove();">Remove</button>` : ''}
+        <div class="form-group">
+            <label for="childName-${childCount}">Child's Name *</label>
+            <input type="text" id="childName-${childCount}" name="childName-${childCount}" required>
+        </div>
+        <div class="form-group">
+            <label for="childAge-${childCount}">Age *</label>
+            <input type="number" id="childAge-${childCount}" name="childAge-${childCount}" min="8" max="18" required>
+        </div>
+        <div class="form-group">
+            <label for="yearGroup-${childCount}">Form/Year Group *</label>
+            <input type="text" id="yearGroup-${childCount}" name="yearGroup-${childCount}" required>
+        </div>
+        <div class="form-group">
+            <label for="purchaseQuantity-${childCount}">Quantity</label>
+            <select id="purchaseQuantity-${childCount}" name="purchaseQuantity-${childCount}">
+                <option value="">Select quantity...</option>
+                <option value="1">1 sports bra</option>
+                <option value="2">2 sports bras</option>
+                <option value="3">3 sports bras</option>
+            </select>
+        </div>
+        <div class="checkbox-group">
+            <input type="checkbox" id="fittingOnly-${childCount}" name="fittingOnly-${childCount}">
+            <label for="fittingOnly-${childCount}">
+                I only wish for my child to receive a fitting, no purchase
+            </label>
+        </div>
+    `;
+    container.appendChild(childCard);
+
+    // Sync fittingOnly and quantity dropdown logic
+    const fittingOnlyCb = childCard.querySelector(`#fittingOnly-${childCount}`);
+    const quantityDd = childCard.querySelector(`#purchaseQuantity-${childCount}`);
+    fittingOnlyCb.addEventListener('change', function() {
+        quantityDd.disabled = this.checked;
+        if (this.checked) quantityDd.value = "";
+    });
+    quantityDd.addEventListener('change', function() {
+        if (this.value) fittingOnlyCb.checked = false;
+    });
+}
+
+function setupDeliveryToggle() {
+    const radios = document.querySelectorAll('input[name="deliveryOption"]');
+    const addrFields = document.getElementById('homeAddressFields');
+    radios.forEach(r => {
+        r.addEventListener('change', function() {
+            if (this.value === 'home') {
+                addrFields.classList.add('show');
+                document.getElementById('addressLine1').required = true;
+                document.getElementById('city').required = true;
+                document.getElementById('postcode').required = true;
+            } else {
+                addrFields.classList.remove('show');
+                document.getElementById('addressLine1').required = false;
+                document.getElementById('city').required = false;
+                document.getElementById('postcode').required = false;
+            }
+        });
+    });
+}
+
+document.getElementById('schoolSignupForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="loading"></span> Processing...';
+
+    try {
+        const formData = new FormData(this);
+        const parentName = formData.get('parentName');
+        const firstName = parentName.split(' ')[0];
+        const lastName = parentName.split(' ').slice(1).join(' ') || '';
+        const schoolId = formData.get('school');
+
+        // BC expects array of price list IDs for assignment
+        const customerData = {
+            email: formData.get('parentEmail'),
+            first_name: firstName,
+            last_name: lastName,
+            phone: formData.get('parentPhone'),
+            customer_pricelists: schoolId ? [parseInt(schoolId)] : [],
+            form_fields: [
+                { name: 'disclaimer_accepted', value: formData.get('disclaimer') ? 'Yes' : 'No' },
+                { name: 'preferred_delivery', value: formData.get('deliveryOption') },
+                { name: 'payment_method', value: formData.get('paymentMethod') },
+                { name: 'marketing_opt_in', value: formData.get('marketingOptIn') ? 'Yes' : 'No' },
+                { name: 'follow_up_reminder', value: formData.get('followUpReminder') ? 'Yes' : 'No' }
+            ]
+        };
+
+        // Create Customer
+        const customer = await createCustomer(customerData);
+
+        if (customer && customer.id) {
+            // For each child, create an address
+            for (let i = 1; i <= childCount; i++) {
+                const childEl = document.getElementById(`child-${i}`);
+                if (!childEl) continue;
+                const childName = formData.get(`childName-${i}`);
+                const childFirst = childName;
+                const childAge = formData.get(`childAge-${i}`);
+                const yearGroup = formData.get(`yearGroup-${i}`);
+                const qty = formData.get(`purchaseQuantity-${i}`) || '0';
+                const fittingOnly = formData.get(`fittingOnly-${i}`) ? 'Yes' : 'No';
+
+                let address1, city, postcode;
+                if (formData.get('deliveryOption') === 'home') {
+                    address1 = formData.get('addressLine1');
+                    city = formData.get('city');
+                    postcode = formData.get('postcode');
+                } else {
+                    address1 = schools.find(s => s.id == schoolId)?.name + ' (School)';
+                    city = 'School';
+                    postcode = 'SCHOOL';
+                }
+
+                const addressData = {
+                    first_name: childFirst,
+                    last_name: lastName,
+                    address1: address1,
+                    address2: formData.get('addressLine2') || '',
+                    city: city,
+                    state_or_province: '',
+                    postal_code: postcode,
+                    country_code: 'GB',
+                    phone: formData.get('parentPhone'),
+                    form_fields: [
+                        { name: 'child_age', value: childAge },
+                        { name: 'year_group', value: yearGroup },
+                        { name: 'purchase_quantity', value: qty },
+                        { name: 'fitting_only', value: fittingOnly }
+                    ]
+                };
+
+                await createCustomerAddress(customer.id, addressData);
+            }
+            document.getElementById('successMessage').style.display = 'block';
+            this.reset();
+            document.getElementById('childrenContainer').innerHTML = '';
+            childCount = 0; addChild();
+            window.scrollTo(0,0);
+        }
+    } catch (error) {
+        alert('There was an error processing your registration. Please try again.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Complete Registration';
+    }
+});
+
+// Fetch and prefill the Fitter Notes field
+async function loadFitterNotes() {
+    const response = await fetch(`/api/getFitterNotes?customerId=${BC_CONFIG.customerId}`);
+    if (response.ok) {
+        const data = await response.json();
+        document.getElementById('fitterNotes').value = data.notes || '';
+    }
+}
+
+// Save the Fitter Notes
+async function saveFitterNotes() {
+    const notes = document.getElementById('fitterNotes').value;
+    const response = await fetch(`/api/saveFitterNotes?customerId=${BC_CONFIG.customerId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes })
+    });
+    if (response.ok) {
+        alert('Fitter Notes saved successfully!');
+    } else {
+        alert('Failed to save Fitter Notes. Please try again.');
+    }
+}
+
+document.getElementById('saveFitterNotesBtn').addEventListener('click', saveFitterNotes);
+
+document.addEventListener('DOMContentLoaded', loadFitterNotes);
+
+// ---- API functions ----
+// In production, proxy these calls through your backend due to CORS/auth!
+async function createCustomer(data) {
+    try {
+        const resp = await fetch(`https://api.bigcommerce.com/stores/${BC_CONFIG.storeHash}/v3/customers`, {
+            method: 'POST',
+            headers: {
+                'X-Auth-Token': BC_CONFIG.accessToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify([data])
+        });
+        if (resp.ok) {
+            const out = await resp.json();
+            return out.data[0];
+        }
+    } catch (e) { }
+    // DEMO fallback
+    return { id: 'demo_' + Date.now() };
+}
+
+async function createCustomerAddress(custId, addr) {
+    try {
+        const resp = await fetch(`https://api.bigcommerce.com/stores/${BC_CONFIG.storeHash}/v3/customers/addresses`, {
+            method: 'POST',
+            headers: {
+                'X-Auth-Token': BC_CONFIG.accessToken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify([{ ...addr, customer_id: custId }])
+        });
+        if (resp.ok) return (await resp.json()).data[0];
+    } catch (e) { }
+    return { id: 'demo_addr_' + Date.now() };
+}
+</script>
+</body>
+</html>

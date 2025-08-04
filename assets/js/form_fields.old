@@ -1,0 +1,394 @@
+/**
+ * BigCommerce Customer Form Fields Integration
+ * Handles fetching and displaying custom form fields for customers and addresses
+ */
+
+// Global variables for form fields
+let customerFormFields = {};
+let addressFormFields = {};
+let availableFieldNames = [];
+
+/**
+ * Fetch form fields for current customer and addresses
+ */
+async function fetchCustomerFormFields(customerId = null) {
+    try {
+        let url = 'handlers/get_form_fields.php';
+        const params = new URLSearchParams();
+        
+        if (customerId) {
+            params.append('customer_id', customerId);
+        }
+        
+        if (params.toString()) {
+            url += '?' + params.toString();
+        }
+        
+        console.log('📋 Fetching form fields:', url);
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.success) {
+            customerFormFields = data.data.customer_fields || {};
+            addressFormFields = data.data.address_fields || {};
+            availableFieldNames = data.data.field_names || [];
+            
+            console.log('✅ Form fields loaded:', {
+                customerFields: customerFormFields,
+                addressFields: addressFormFields,
+                fieldNames: availableFieldNames
+            });
+            
+            return data.data;
+        } else {
+            console.error('Error fetching form fields:', data.error);
+            return null;
+        }
+    } catch (error) {
+        console.error('Network error fetching form fields:', error);
+        return null;
+    }
+}
+
+/**
+ * Fetch form fields specifically for an address
+ */
+async function fetchAddressFormFields(addressId) {
+    try {
+        const url = `handlers/get_form_fields.php?address_id=${addressId}`;
+        
+        console.log('📍 Fetching address form fields:', url);
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.success) {
+            // Store address fields
+            if (data.data.address_fields && data.data.address_fields[addressId]) {
+                addressFormFields[addressId] = data.data.address_fields[addressId];
+            } else if (data.data.raw_data) {
+                // Handle raw data format
+                addressFormFields[addressId] = [];
+                data.data.raw_data.forEach(field => {
+                    if (field.address_id == addressId) {
+                        addressFormFields[addressId].push({
+                            name: field.name,
+                            value: field.value
+                        });
+                    }
+                });
+            }
+            
+            console.log(`✅ Address ${addressId} form fields loaded:`, addressFormFields[addressId]);
+            
+            return addressFormFields[addressId] || [];
+        } else {
+            console.error('Error fetching address form fields:', data.error);
+            return [];
+        }
+    } catch (error) {
+        console.error('Network error fetching address form fields:', error);
+        return [];
+    }
+}
+
+/**
+ * Display customer form fields in the customer info section
+ */
+function displayCustomerFormFields(customerId) {
+    if (!customerFormFields[customerId] || customerFormFields[customerId].length === 0) {
+        return '';
+    }
+    
+    let html = '<div class="customer-form-fields" style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px;">';
+    html += '<h6 style="margin: 0 0 10px 0; color: #2c3e50;"><i class="fas fa-clipboard-list"></i> Custom Fields</h6>';
+    
+    customerFormFields[customerId].forEach(field => {
+        html += `<div style="margin-bottom: 8px;">`;
+        html += `<strong style="color: #7f8c8d;">${escapeHtml(field.name)}:</strong> `;
+        html += `<span style="color: #2c3e50;">${escapeHtml(field.value)}</span>`;
+        html += '</div>';
+    });
+    
+    html += '</div>';
+    return html;
+}
+
+/**
+ * Display address form fields in address cards
+ */
+function displayAddressFormFields(addressId) {
+    if (!addressFormFields[addressId] || addressFormFields[addressId].length === 0) {
+        return '';
+    }
+    
+    let html = '<div class="address-form-fields" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">';
+    
+    addressFormFields[addressId].forEach(field => {
+        html += `<div style="margin-bottom: 4px;">`;
+        html += `<small style="color: #7f8c8d;">`;
+        html += `<i class="fas fa-tag"></i> ${escapeHtml(field.name)}: ${escapeHtml(field.value)}`;
+        html += `</small>`;
+        html += '</div>';
+    });
+    
+    html += '</div>';
+    return html;
+}
+
+/**
+ * Enhanced selectCustomer function to include form fields
+ */
+const originalSelectCustomer = window.selectCustomer;
+window.selectCustomer = async function(customerId) {
+    // Call original function
+    if (originalSelectCustomer) {
+        originalSelectCustomer(customerId);
+    }
+    
+    // Fetch form fields for this customer
+    const formFieldsData = await fetchCustomerFormFields(customerId);
+    
+    if (formFieldsData) {
+        // Add custom fields to customer info display
+        setTimeout(() => {
+            const customerInfoSection = document.querySelector('#currentCustomer');
+            const noCustomerInfo = document.querySelector('#noCustomerInfo');
+            
+            // Hide the "No customer selected" message
+            if (noCustomerInfo) {
+                noCustomerInfo.style.display = 'none';
+            }
+            
+            if (customerInfoSection && customerFormFields[customerId]) {
+                const existingFields = customerInfoSection.querySelector('.customer-form-fields');
+                if (existingFields) {
+                    existingFields.remove();
+                }
+                
+                const formFieldsHtml = displayCustomerFormFields(customerId);
+                if (formFieldsHtml) {
+                    customerInfoSection.insertAdjacentHTML('beforeend', formFieldsHtml);
+                }
+            }
+        }, 500);
+    }
+};
+
+/**
+ * Enhanced selectAddress function to include address form fields in customer info
+ */
+const originalSelectAddress = window.selectAddress;
+window.selectAddress = async function(addressId) {
+    console.log('🏠 Enhanced selectAddress called for address:', addressId);
+    
+    // Call original function first - this handles the core selection logic AND header display
+    if (originalSelectAddress) {
+        await originalSelectAddress(addressId);
+    }
+    
+    // Fetch address-specific form fields
+    const addressFields = await fetchAddressFormFields(addressId);
+    
+    // Store form fields separately, DON'T modify the original address objects
+    if (addressFields && addressFields.length > 0) {
+        // Wait for the original function to complete
+        setTimeout(() => {
+            // Get the current selected address (from the server response)
+            if (selectedAddress) {
+                // Create a NEW object with form fields for the customer panel display only
+                const addressWithFormFields = Object.assign({}, selectedAddress, {
+                    form_fields: addressFields
+                });
+                
+                // Update ONLY the customer panel display with form fields
+                const selectedAddressDetails = document.getElementById('selectedAddressDetails');
+                const selectedAddressText = document.getElementById('selectedAddressText');
+                
+                if (selectedAddressDetails && selectedAddressText) {
+                    // Manually update the customer panel display with form fields
+                    let html = `<strong>${addressWithFormFields.first_name || ''} ${addressWithFormFields.last_name || ''}</strong><br>`;
+                    const line1 = `${addressWithFormFields.address1 || ''} ${addressWithFormFields.address2 || ''}`.trim();
+                    const line2 = `${addressWithFormFields.city || ''}, ${addressWithFormFields.state || ''} ${addressWithFormFields.zip || ''}`.trim();
+                    html += line1 + '<br>' + line2;
+                    
+                    if (addressWithFormFields.company) {
+                        html += `<br><em>${addressWithFormFields.company}</em>`;
+                    }
+                    
+                    if (addressWithFormFields.phone) {
+                        html += `<br>📞 ${addressWithFormFields.phone}`;
+                    }
+                    
+                    // Add form fields
+                    if (addressFields.length > 0) {
+                        html += '<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #d0e9c6;">';
+                        html += '<strong style="font-size: 11px; color: #3c763d;">Additional Information:</strong>';
+                        addressFields.forEach(field => {
+                            const val = Array.isArray(field.value) ? field.value.join(", ") : field.value;
+                            html += `<div style="margin-top: 4px; font-size: 11px;">`;
+                            html += `<span style="color: #5a9354;">${escapeHtml(field.name)}:</span> `;
+                            html += `<span style="color: #3c763d;">${escapeHtml(val)}</span>`;
+                            html += '</div>';
+                        });
+                        html += '</div>';
+                    }
+                    
+                    selectedAddressText.innerHTML = html;
+                    selectedAddressDetails.style.display = 'block';
+                }
+            }
+            
+            console.log('✅ Enhanced address selection complete');
+        }, 200);
+    }
+};
+
+/**
+ * Enhanced displayCustomerAddresses to include form fields
+ */
+const originalDisplayCustomerAddresses = window.displayCustomerAddresses;
+window.displayCustomerAddresses = async function(addresses) {
+    console.log('📍 Enhanced displayCustomerAddresses with form fields');
+    
+    if (addresses && addresses.length > 0) {
+        // First, fetch form fields for all addresses
+        const addressIds = addresses.map(addr => addr.id);
+        await Promise.all(addressIds.map(id => fetchAddressFormFields(id)));
+        
+        // Create NEW address objects with form fields for display
+        const addressesWithFormFields = addresses.map(address => {
+            // Create a copy of the address
+            const addressCopy = Object.assign({}, address);
+            
+            // Add form fields to the copy if available
+            if (addressFormFields[address.id]) {
+                addressCopy.form_fields = addressFormFields[address.id];
+            }
+            
+            return addressCopy;
+        });
+        
+        // Call the original function with the COPIES that include form fields
+        if (originalDisplayCustomerAddresses) {
+            originalDisplayCustomerAddresses(addressesWithFormFields);
+        }
+    } else {
+        // No addresses, just call the original function
+        if (originalDisplayCustomerAddresses) {
+            originalDisplayCustomerAddresses(addresses);
+        }
+    }
+    
+    console.log('✅ Enhanced address display complete');
+};
+
+/**
+ * Load all form fields (for initial setup or debugging)
+ */
+async function loadAllFormFields() {
+    console.log('📋 Loading all form fields...');
+    
+    const formFieldsData = await fetchCustomerFormFields();
+    
+    if (formFieldsData) {
+        console.log('Available form field names:', availableFieldNames);
+        
+        // Display summary
+        let summary = `Form Fields Summary:\n`;
+        summary += `- Total fields: ${formFieldsData.total_count}\n`;
+        summary += `- Unique field names: ${availableFieldNames.join(', ')}\n`;
+        summary += `- Customers with fields: ${Object.keys(customerFormFields).length}\n`;
+        summary += `- Addresses with fields: ${Object.keys(addressFormFields).length}`;
+        
+        if (typeof showTempMessage === 'function') {
+            showTempMessage(summary, 'success');
+        }
+        
+        console.log(summary);
+        return formFieldsData;
+    }
+    
+    return null;
+}
+
+/**
+ * Debug function to test form fields display
+ */
+function testFormFieldsDisplay() {
+    console.log('🧪 Testing form fields display...');
+    
+    // Mock data based on the example provided
+    customerFormFields = {
+        11: [
+            { name: "Sales Rep", value: "James Bond" },
+            { name: "How did you hear about us?", value: "Friend" },
+            { name: "What is your favorite pizza topping?", value: "Black olives" }
+        ],
+        12: [
+            { name: "Sales Rep", value: "None" },
+            { name: "How did you hear about us?", value: "Friend" },
+            { name: "What is your favorite pizza topping?", value: "Mushrooms" }
+        ]
+    };
+    
+    addressFormFields = {
+        12: [
+            { name: "Special Delivery Instructions", value: "Leave the package at the front door" }
+        ],
+        13: [
+            { name: "Special Delivery Instructions", value: "Put the package in the mailbox" }
+        ]
+    };
+    
+    availableFieldNames = [
+        "Sales Rep",
+        "How did you hear about us?",
+        "What is your favorite pizza topping?",
+        "Occupation",
+        "Special Delivery Instructions"
+    ];
+    
+    console.log('✅ Test data loaded:', {
+        customerFormFields,
+        addressFormFields,
+        availableFieldNames
+    });
+    
+    // Show test customer fields
+    const testHtml = displayCustomerFormFields(11);
+    console.log('Test customer fields HTML:', testHtml);
+    
+    if (typeof showTempMessage === 'function') {
+        showTempMessage('Form fields test data loaded! Select a customer to see the fields.', 'success');
+    }
+}
+
+/**
+ * Escape HTML to prevent XSS
+ */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+}
+
+// Initialize form fields on DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔄 Initializing customer form fields integration...');
+    
+    // Add a button to load all form fields (optional)
+    const debugSection = document.querySelector('.debug-section');
+    if (debugSection) {
+        const loadFieldsBtn = document.createElement('button');
+        loadFieldsBtn.className = 'btn btn-secondary';
+        loadFieldsBtn.style.marginLeft = '5px';
+        loadFieldsBtn.innerHTML = '<i class="fas fa-database"></i> Load Form Fields';
+        loadFieldsBtn.onclick = loadAllFormFields;
+        
+        debugSection.appendChild(loadFieldsBtn);
+    }
+});
+
+console.log('✅ Customer form fields integration loaded');
